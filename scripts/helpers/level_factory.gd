@@ -1275,7 +1275,7 @@ func make_tower(top: int, left: int, height: int, width: int) -> Location:
 
 
 func underground_gen() -> bool:
-	Profile.instance.monster_types.reset_unique_only_guardian_status()
+	Profile.instance.monster_types.reset_guardian_status()
 	if SaveGame.instance.quests.is_quest_level(SaveGame.instance.current_depth):
 		Profile.instance.monster_types.types[SaveGame.instance.quests.get_quest_monster()].flags_1.set_bits(MonsterFlags1.GUARDIAN)
 	if Rng.roll_die(100) <= 4 and not SaveGame.instance.current_dungeon.is_tower:
