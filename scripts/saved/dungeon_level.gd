@@ -1215,8 +1215,8 @@ func put_quest_monster(index: int) -> void:
 	var done: bool = false
 	while not done:
 		while true:
-			row = Rng.roll_die(MAX_HGT - 2) - 1
-			col = Rng.roll_die(MAX_HGT - 2) - 1
+			row = Rng.roll_die(cur_hgt - 2) - 1
+			col = Rng.roll_die(cur_wid - 2) - 1
 			if not grid_open_no_item_or_creature(row, col):
 				continue
 			if distance(row, col, SaveGame.instance.player.map_row, SaveGame.instance.player.map_col) > 15:
