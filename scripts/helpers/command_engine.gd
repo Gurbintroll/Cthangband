@@ -479,7 +479,7 @@ func search() -> void:
 					# It was a trapped chest - if we didn't already know that then let us know
 					if not item.is_known():
 						Profile.instance.message_print("You have discovered a trap on the chest!")
-						item.BecomeKnown()
+						item.become_known()
 						savegame.disturb(false)
 
 
@@ -2046,7 +2046,6 @@ func open_chest(row:int,  col:int,  item_index:int) -> bool:
 		savegame.chest_trap(row, col, item_index)
 		savegame.open_chest(row, col, item_index)
 	return more
-
 
 func player_check_ranged_hit_on_monster( attack_bonus:int,  armour_class:int,  monster_is_visible:bool) -> bool:
 	var k:int = Rng.roll_die(100)
