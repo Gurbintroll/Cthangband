@@ -23,8 +23,10 @@ func cast(savegame: SaveGame, player: Player, dungeon_level: DungeonLevel) -> vo
 	var dir: int = target_engine.get_direction_with_aim()
 	if dir == -1:
 		return
-	savegame.spell_effects_handler.fire_ball(ProjectileOldDrain.new(savegame.spell_effects_handler), dir, Rng.roll_dice(3, 6) + player.level + (player.level / player.profession.spell_ball_size_factor), 2 if player.level < 30 else 3)
+	var size_factor : int = player.profession.spell_ball_size_factor if player.profession.spell_ball_size_factor != 0 else 4
+	savegame.spell_effects_handler.fire_ball(ProjectileOldDrain.new(savegame.spell_effects_handler), dir, Rng.roll_dice(3, 6) + player.level + (player.level / size_factor), 2 if player.level < 30 else 3)
 
 
 func comment(player: Player) -> String:
-	return "dam 3d6+%d" % [player.level + (player.level / player.profession.spell_ball_size_factor)]
+	var size_factor : int = player.profession.spell_ball_size_factor if player.profession.spell_ball_size_factor != 0 else 4
+	return "dam 3d6+%d" % [player.level + (player.level / size_factor)]
