@@ -1260,6 +1260,68 @@ func print_tomb(corpse: Player) -> void:
 	Console.any_key(44)
 
 
+func chest_trap(row: int, col: int, item_index: int) -> void:
+	var item : Item = dungeon_level.dungeon_items.items[item_index]
+	if item.type_specific_value <= 0:
+		return
+	var trap : int = Tables.CHEST_TRAPS[item.type_specific_value]
+	if trap & ChestTrap.LOSE_STR != 0:
+		Profile.instance.message_print("A small needle has pricked you!")
+		player.take_hit(Rng.roll_dice(1, 4), "a poison needle")
+		player.try_decreasing_ability_score(Ability.STRENGTH)
+	if trap & ChestTrap.LOSE_CON != 0:
+		Profile.instance.message_print("A small needle has pricked you!")
+		player.take_hit(Rng.roll_dice(1, 4), "a poison needle")
+		player.try_decreasing_ability_score(Ability.CONSTITUTION)
+	if trap & ChestTrap.POISON != 0:
+		Profile.instance.message_print("A puff of green gas surrounds you!")
+		if !(player.has_poison_resistance or player.timed_poison_resistance != 0):
+			if Rng.roll_die(10) <= player.religion.gods[GodName.HAGARG_RYONIS].adjusted_favour():
+				Profile.instance.message_print("Hagarg Ryonis's favour protects you!")
+			else:
+				player.set_timed_poison(player.timed_poison + 10 + Rng.roll_die(20))
+	if trap & ChestTrap.PARALYSE != 0:
+		Profile.instance.message_print("A puff of yellow gas surrounds you!")
+		if !player.has_free_action:
+			player.set_timed_paralysis(player.timed_paralysis + 10 + Rng.roll_die(20))
+	if trap & ChestTrap.SUMMON != 0:
+		var num : int = 2 + Rng.roll_die(3)
+		Profile.instance.message_print("You are enveloped in a cloud of smoke!")
+		for i : int in num:
+			if Rng.roll_die(100) < total_difficulty():
+				spell_effects_handler.activate_hi_summons()
+			else:
+				dungeon_level.dungeon_monsters.summon_specific(row, col, total_difficulty(), 0)
+	if trap & ChestTrap.EXPLODE != 0:
+		Profile.instance.message_print("There is a sudden explosion!")
+		Profile.instance.message_print("Everything inside the chest is destroyed!")
+		item.type_specific_value = 0
+		player.take_hit(Rng.roll_dice(5, 8), "an exploding chest")
+
+
+func open_chest(row: int, col: int, item_index: int) -> void:
+	var item : Item = dungeon_level.dungeon_items.items[item_index]
+	var small : bool = item.sub_category < ItemSubCategory.CHEST_MIN_LARGE
+	var number : int = item.sub_category % ItemSubCategory.CHEST_MIN_LARGE * 2
+	if item.type_specific_value == 0:
+		number = 0
+	dungeon_level.opening_chest = true
+	dungeon_level.item_level = absi(item.type_specific_value) + 10
+	for i: int in number:
+		var new_item : Item = Item.new()
+		if small and Rng.roll_die(100) <= 75:
+			if !new_item.make_gold():
+				continue
+		else:
+			if !new_item.make_item(false, false):
+				continue;
+		dungeon_level.dungeon_items.drop_near(new_item, -1, row, col)
+	dungeon_level.item_level = total_difficulty()
+	dungeon_level.opening_chest = false
+	item.type_specific_value = 0
+	item.become_known()
+
+
 func monster_death(monster_index: int) -> void:
 	var dropped_item: int = 0
 	var dropped_gold: int = 0
