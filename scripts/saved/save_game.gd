@@ -1383,7 +1383,7 @@ func monster_death(monster_index: int) -> void:
 			do_gold = false
 			number += 2
 			quest = true
-			quests.quest[quest_index].level = 0
+			quests.quests[quest_index].depth = 0
 	Item.forced_coin_type = forced_coin_type
 	dungeon_level.item_level = (total_difficulty() + monster_type.level) / 2
 	for j: int in number:
@@ -1424,7 +1424,7 @@ func monster_death(monster_index: int) -> void:
 		dungeon_level.delete_object(row, col)
 		Profile.instance.message_print("A magical stairway appears...")
 		dungeon_level.cave_set_feat(row, col, "UpStair" if current_dungeon.is_tower else "DownStair")
-		player.UpdatesNeeded.set_bits(UpdateFlags.UPDATE_VIEW | UpdateFlags.UPDATE_LIGHT | UpdateFlags.UPDATE_SCENT | UpdateFlags.UPDATE_MONSTERS)
+		player.updates_needed.set_bits(UpdateFlags.UPDATE_VIEW | UpdateFlags.UPDATE_LIGHT | UpdateFlags.UPDATE_SCENT | UpdateFlags.UPDATE_MONSTERS)
 
 
 func get_which_store() -> Store:
