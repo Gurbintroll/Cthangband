@@ -58,7 +58,7 @@ func get_random_quest_monster(quest_index: int) -> int:
 		8:
 			monster_index = Rng.random_between(461, 500)
 		9:
-			monster_index = Rng.random_between(501, 300)
+			monster_index = Rng.random_between(501, 530)
 		10:
 			monster_index = Rng.random_between(531, 560)
 	# Don't allow multiplying monsters
