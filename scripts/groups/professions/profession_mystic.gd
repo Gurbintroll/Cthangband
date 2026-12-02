@@ -73,7 +73,7 @@ func get_abilities_as_item_flags(player: Player, f1: FlagSet, f2: FlagSet, f3: F
 
 
 func has_speed_bonus(player: Player) -> bool:
-	return martial_artist_heavy_armour(player)
+	return !martial_artist_heavy_armour(player)
 
 
 func apply_martial_artist_armour_class(player: Player) -> void:

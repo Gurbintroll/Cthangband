@@ -68,7 +68,7 @@ func get_abilities_as_item_flags(player: Player, f1: FlagSet, f2: FlagSet, f3: F
 
 
 func has_speed_bonus(player: Player) -> bool:
-	return martial_artist_heavy_armour(player)
+	return !martial_artist_heavy_armour(player)
 
 
 func get_profession_sub_name(realm: int) -> String:
