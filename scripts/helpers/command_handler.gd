@@ -655,7 +655,7 @@ func command_wield() -> void:
 	# Let us know if it's cursed
 	if worn_item.is_cursed():
 		Profile.instance.message_print("Oops! It feels deathly cold!")
-		worn_item.identity_flags.set_bits(IdentifyFlags.SENSED)
+		worn_item.identify_flags.set_bits(IdentifyFlags.SENSED)
 	player.updates_needed.set_bits(UpdateFlags.UPDATE_BONUSES)
 	player.updates_needed.set_bits(UpdateFlags.UPDATE_TORCH_RADIUS)
 	player.updates_needed.set_bits(UpdateFlags.UPDATE_POWER)
@@ -817,7 +817,7 @@ func command_open() -> void:
 		elif tile.monster_index != 0:
 			savegame.energy_use = 100
 			Profile.instance.message_print("There is a monster in the way!")
-			savegame.commandengine.player_attack_monster(row, col)
+			savegame.command_engine.player_attack_monster(row, col)
 		# Open the chest or door
 		elif item_index != 0:
 			Console.play_sound("OpenDoor")
@@ -1202,7 +1202,7 @@ func command_destroy() -> void:
 		if item.is_cursed() or item.is_broken():
 			feel = "terrible"
 		item.inscription = feel
-		item.identity_flags.set_bits(IdentifyFlags.SENSED)
+		item.identify_flags.set_bits(IdentifyFlags.SENSED)
 		player.notice_flags.set_bits(NoticeFlags.NOTICE_COMBINE)
 		player.redraw_needed.set_bits(RedrawFlags.REDRAW_EQUIPPY)
 		return
@@ -1267,7 +1267,7 @@ func command_examine() -> void:
 		return
 	var item:Item = player.inventory.items[item_index] if item_index >= 0 else dungeon_level.dungeon_items.items[0 - item_index]
 	# Do we know anything about it?
-	if item.identity_flags.is_clear(IdentifyFlags.MENTAL):
+	if item.identify_flags.is_clear(IdentifyFlags.MENTAL):
 		Profile.instance.message_print("You have no special knowledge about that item.")
 		return
 	var item_name: String = item.description(true, 3)
