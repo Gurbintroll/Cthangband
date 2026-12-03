@@ -654,7 +654,7 @@ func display_wild_map() -> Location:
 	for i: int in dungeons.size():
 		dungeon_guardians.append(0)
 	for i: int in quests.quests.size():
-		if quests.quests[i].is_active:
+		if quests.quests[i].is_active():
 			dungeon_guardians[quests.quests[i].dungeon] += 1
 	for row: int in 12:
 		for col: int in 12:
