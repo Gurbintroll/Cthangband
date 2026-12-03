@@ -10,7 +10,8 @@ Replaced last mentions of 'vis' with 'power'.
 Updated map screen to fit background to size of map.
 Fixed various code errors resulting from the GDScript port.
 Fixed inability to sell items at the temple.
-Added CRT Emulation for that retro feel (it can be turned off in the options screen).Skeletons (items) now look like skeletons (monsters).
+Added CRT Emulation for that retro feel (it can be turned off in the options screen).
+Skeletons (items) now look like skeletons (monsters).
 Fixed activation of artifacts.
 Added a 'Dungeons and Quests' page to the manual.
 Fixed scrolls of rumour failing to give a message and possibly crashing the game.
