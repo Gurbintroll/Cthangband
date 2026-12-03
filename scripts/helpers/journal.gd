@@ -467,6 +467,7 @@ func journal_pets() -> void:
 				first = 0
 
 func journal_quests()->void:
+	var total_quests : int = 0
 	Console.clear_screen()
 	Console.print_at(0, 1, "Outstanding Quests", Ink.BLUE)
 	Console.print_at(1, 1, "==================", Ink.BLUE)
@@ -477,7 +478,8 @@ func journal_quests()->void:
 		lev.append(-1)
 	for i:int in savegame.quests.quests.size():
 		var q:Quest = savegame.quests.quests[i]
-		if q.depth > 0:
+		if q.is_active():
+			total_quests += 1
 			var dungeon:int = q.dungeon
 			if first[dungeon] == -1 or q.depth < lev[dungeon]:
 				first[dungeon] = i
@@ -488,8 +490,13 @@ func journal_quests()->void:
 			var line:String = savegame.quests.describe_quest(first[i])
 			Console.print_at(row, 0, line, Ink.BLUE)
 			row += 1
-	if row == 3:
+	if total_quests == 0:
 		Console.print_at(row, 0, "Congratulations! You have completed all the quests.", Ink.BLUE)
+		Console.print_at(row + 2, 0, "Use the 'Q' command to retire when you are ready.", Ink.BLUE)
+	else:
+		row += 2
+		var s : String = "s" if total_quests > 1 else ""
+		Console.print_at (row, 0, "You have a total of %d quest%s left to complete." % [total_quests, s], Ink.BLUE)
 	Console.print_at(43, 1, "[Press any key to finish.]", Ink.ORANGE)
 	User.get_key()
 

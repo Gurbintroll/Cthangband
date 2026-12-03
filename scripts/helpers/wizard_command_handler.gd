@@ -15,10 +15,12 @@ var dungeon_level: DungeonLevel
 var player: Player
 var savegame: SaveGame
 
+
 func _init(my_dungeon_level: DungeonLevel, my_player: Player) -> void:
 	dungeon_level = my_dungeon_level
 	player = my_player
 	savegame = SaveGame.instance
+
 
 func command_wiz_mode() -> void:
 	Console.print_line_at(0, 0, "Enter Wizard Code: ", Ink.WHITE)
@@ -212,6 +214,7 @@ func command_wiz_change() -> void:
 	player.check_experience()
 	command_wiz_redraw()
 
+
 func command_wiz_zap() -> void:
 	for i: int in range(1, dungeon_level.monster_count_max):
 		var monster: Monster = dungeon_level.dungeon_monsters.monsters[i]
@@ -223,7 +226,11 @@ func command_wiz_zap() -> void:
 
 func command_wiz_bolt() -> void:
 	var flg: int = ProjectionFlag.STOP | ProjectionFlag.GRID | ProjectionFlag.ITEM | ProjectionFlag.KILL
-	var target_engine: TargetEngine = TargetEngine.new_target_engine(player, dungeon_level, savegame)
+	var target_engine: TargetEngine = TargetEngine.new_target_engine(
+		player,
+		dungeon_level,
+		savegame,
+	)
 	var dir: int = target_engine.get_direction_with_aim()
 	if dir == -1:
 		return
@@ -233,10 +240,18 @@ func command_wiz_bolt() -> void:
 		flg &= ~ProjectionFlag.STOP
 		col_target = savegame.target_col
 		row_target = savegame.target_row
-	savegame.spell_effects_handler.project(0, 0, row_target, col_target, 1000000, ProjectileWizardBolt.new(savegame.spell_effects_handler), flg)
+	savegame.spell_effects_handler.project(
+		0,
+		0,
+		row_target,
+		col_target,
+		1000000,
+		ProjectileWizardBolt.new(savegame.spell_effects_handler),
+		flg,
+	)
 
 
-func command_wiz_cure_all() ->void:
+func command_wiz_cure_all() -> void:
 	savegame.spell_effects_handler.remove_all_curses()
 	player.restore_ability_score(Ability.STRENGTH)
 	player.restore_ability_score(Ability.INTELLIGENCE)
@@ -261,24 +276,31 @@ func command_wiz_cure_all() ->void:
 	player.set_food(Constants.FOOD_GORGED - 1)
 	command_wiz_redraw()
 
-func command_wiz_redraw()->void:
+
+func command_wiz_redraw() -> void:
 	player.notice_flags.set_bits(NoticeFlags.NOTICE_COMBINE | NoticeFlags.NOTICE_REORDER)
 	player.updates_needed.set_bits(UpdateFlags.UPDATE_TORCH_RADIUS)
-	player.updates_needed.set_bits(UpdateFlags.UPDATE_BONUSES | UpdateFlags.UPDATE_HEALTH | UpdateFlags.UPDATE_POWER | UpdateFlags.UPDATE_SPELLS)
+	player.updates_needed.set_bits(
+		UpdateFlags.UPDATE_BONUSES | UpdateFlags.UPDATE_HEALTH
+		| UpdateFlags.UPDATE_POWER | UpdateFlags.UPDATE_SPELLS
+	)
 	player.updates_needed.set_bits(UpdateFlags.UPDATE_REMOVE_VIEW | UpdateFlags.UPDATE_REMOVE_VIEW)
 	player.updates_needed.set_bits(UpdateFlags.UPDATE_VIEW | UpdateFlags.UPDATE_LIGHT)
 	player.updates_needed.set_bits(UpdateFlags.UPDATE_MONSTERS)
-	player.redraw_needed.set_bits(RedrawFlags.REDRAW_WIPE | RedrawFlags.REDRAW_BASIC | RedrawFlags.REDRAW_EXTRA | RedrawFlags.REDRAW_MAP | RedrawFlags.REDRAW_EQUIPPY)
+	player.redraw_needed.set_bits(
+		RedrawFlags.REDRAW_WIPE | RedrawFlags.REDRAW_BASIC | RedrawFlags.REDRAW_EXTRA
+		| RedrawFlags.REDRAW_MAP | RedrawFlags.REDRAW_EQUIPPY
+	)
 	savegame.notice_update_redraw()
 
 
-func command_wiz_bamf()->void:
+func command_wiz_bamf() -> void:
 	if savegame.target_who == 0:
 		return
 	savegame.spell_effects_handler.teleport_player_to(savegame.target_row, savegame.target_col)
 
 
-func command_wiz_jump()->void:
+func command_wiz_jump() -> void:
 	if User.command_argument <= 0:
 		var prompt: String = "Jump to level (0-%d): " % [savegame.current_dungeon.max_level]
 		var default: String = "%d" % [savegame.current_depth]
@@ -328,7 +350,12 @@ func wiz_create_item_type() -> int:
 		row = 2 + (i % 26)
 		col = 30 * (i / 26)
 		ch = char(ord(HEADERS[i / 26]) + (i % 26))
-		Console.print_line_at(row, col, "[%s] %s" % [ch, ItemCategoryDescription.all[i].name], Ink.WHITE)
+		Console.print_line_at(
+			row,
+			col,
+			"[%s] %s" % [ch, ItemCategoryDescription.all[i].name],
+			Ink.WHITE,
+		)
 		choice_key.append(ch)
 		num += 1
 	var max_num: int = num
@@ -359,7 +386,7 @@ func wiz_create_item_type() -> int:
 			ch = char(ord(HEADERS[num / 26]) + (num % 26))
 			var buf: String = strip_name(i)
 			Console.print_line_at(row, col, "[%s] %s" % [ch, buf], Ink.WHITE)
-			choice.append (i)
+			choice.append(i)
 			num += 1
 	max_num = num
 	ch = User.get_simple_choice("What kind of %s?" % [item_name])
@@ -378,13 +405,14 @@ func wiz_create_item_type() -> int:
 	return choice[num]
 
 
-func strip_name(item_type_index: int)->String:
+func strip_name(item_type_index: int) -> String:
 	var item_type: ItemType = savegame.item_types.types[item_type_index]
-	return item_type.name.replace("$","").replace("~","").replace("&","").strip_edges()
+	return item_type.name.replace("$", "").replace("~", "").replace("&", "").strip_edges()
 
 
 func command_wiz_debug() -> void:
-	for monster_type:MonsterType in StaticData.monster_types:
-		print (monster_type.name, "\t", monster_type.character, "\t", monster_type.colour)
+	for monster_type: MonsterType in Profile.instance.monster_types.types:
+		if monster_type.flags_1.is_set(MonsterFlags1.ONLY_GUARDIAN):
+			print(monster_type.name)
 	breakpoint
 	pass
