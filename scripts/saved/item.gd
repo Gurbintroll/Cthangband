@@ -1264,6 +1264,8 @@ func description(use_article: bool, mode: int) -> String:
 func stompable() -> bool:
 	if is_artifact() or is_legendary():
 		return false
+	if item_type == null:
+		return false
 	if not is_known():
 		if Inventory.item_type_has_flavour(item_type):
 			if is_flavour_aware():

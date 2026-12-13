@@ -174,3 +174,73 @@ func _get_dungeon_level() -> DungeonLevel:
 	if _dungeon_level == null:
 		_dungeon_level = SaveGame.instance.dungeon_level
 	return _dungeon_level
+
+func compact_items(size: int) -> void:
+	var num : int = 0
+	var count : int = 0
+	if size != 0:
+		Profile.instance.message_print("Compacting items...")
+		SaveGame.instance.player.redraw_needed.set_bits(RedrawFlags.REDRAW_MAP)
+	while num < size:
+		count += 1
+		if count > 1000:
+			return
+		var level_threshold : int = 5 * count
+		var distance_threshold : int = 5 * (20 - count)
+		for i : int in range (1, _dungeon_level.item_count_max):
+			var item : Item = items[i]
+			var item_type : ItemType = item.item_type
+			if item.item_type == null:
+				continue
+			if item_type.Level > level_threshold:
+				continue
+			var row : int
+			var col : int
+			if item.holding_monster_index != 0:
+				var monster : Monster = _dungeon_level.dungeon_monsters.monsters[item.HoldingMonsterIndex]
+				row = monster.map_row
+				col = monster.map_col
+				if Rng.roll_die(100) <= 90:
+					continue
+			else:
+				row = item.map_row
+				col = item.map_col
+			if distance_threshold > 0 and _dungeon_level.distance(SaveGame.instance.player.map_row, SaveGame.instance.player.map_col, row, col) < distance_threshold:
+				continue
+			var chance : int = 90
+			if (item.is_artifact() || item.is_legendary()) and count < 1000:
+				chance = 100
+			if Rng.roll_die(100) <= chance:
+				continue
+			_dungeon_level.delete_item_by_index(i)
+			num += 1
+	for i : int in range (_dungeon_level.item_count_max, 0, -1):
+		var item : Item = items[i]
+		if item.item_type != null:
+			continue
+		move_compacted_item(_dungeon_level.item_count_max - 1, i)
+		_dungeon_level.item_count_max -= 1
+
+func move_compacted_item (index_from: int, index_to: int)-> void:
+	var item : Item
+	if index_from == index_to:
+		return
+	for i : int in range (1, _dungeon_level.item_count_max):
+		item = items[i]
+		if item.item_type == null:
+			continue
+		if item.next_in_stack == index_from:
+			item.next_in_stack = index_to
+	item = items[index_from]
+	if item.holding_monster_index != 0:
+		var monster : Monster = _dungeon_level.dungeon_monsters.monsters[item.holding_monster_index]
+		if monster.first_held_item_index == index_from:
+			monster.first_held_item_index = index_to
+	else:
+		var row : int = item.map_row
+		var col : int = item.map_row
+		var tile : GridTile = _dungeon_level.get_grid (row, col)
+		if tile.item_index == index_from:
+			tile.item_index = index_to
+	items[index_to] = items[index_from].get_copy()
+	items[index_from] = Item.new()

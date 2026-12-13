@@ -168,7 +168,7 @@ func dungeon_loop() -> void:
 		if dungeon_level.item_count + 32 > DungeonItems.MAX_DUNGEON_ITEMS:
 			dungeon_level.dungeon_items.compact_items(64)
 		if dungeon_level.item_count + 32 < dungeon_level.item_count_max:
-			dungeon_level.compact_items(0)
+			dungeon_level.dungeon_items.compact_items(0)
 		process_player()
 		notice_update_redraw()
 		if not playing or player.is_dead or new_level_flag:
@@ -1421,7 +1421,7 @@ func monster_death(monster_index: int) -> void:
 			var stair_location: Location = dungeon_level.scatter(row, col, 1)
 			row = stair_location.row
 			col = stair_location.col
-		dungeon_level.delete_object(row, col)
+		dungeon_level.delete_item_at(row, col)
 		Profile.instance.message_print("A magical stairway appears...")
 		dungeon_level.cave_set_feat(row, col, "UpStair" if current_dungeon.is_tower else "DownStair")
 		player.updates_needed.set_bits(UpdateFlags.UPDATE_VIEW | UpdateFlags.UPDATE_LIGHT | UpdateFlags.UPDATE_SCENT | UpdateFlags.UPDATE_MONSTERS)

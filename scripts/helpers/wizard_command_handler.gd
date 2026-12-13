@@ -411,8 +411,7 @@ func strip_name(item_type_index: int) -> String:
 
 
 func command_wiz_debug() -> void:
-	for monster_type: MonsterType in Profile.instance.monster_types.types:
-		if monster_type.flags_1.is_set(MonsterFlags1.ONLY_GUARDIAN):
-			print(monster_type.name)
-	breakpoint
+	for item: Item in SaveGame.instance.dungeon_level.dungeon_items.items:
+		if item == null:
+			Profile.instance.message_print("Null item!")
 	pass

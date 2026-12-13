@@ -1028,9 +1028,13 @@ func _place_monster_one(row: int, col: int, type: MonsterType, start_asleep: boo
 
 
 func compact_monsters(size: int) -> void:
-	var count: int = 0
+	var count: int = 1
 	var num: int = 0
+	if size != 0:
+		Profile.instance.message_print("Compacting monsters...")
+		SaveGame.instance.player.redraw_needed.set_bits(RedrawFlags.REDRAW_MAP)
 	while num < size:
+		count += 1
 		if count > 1000:
 			return
 		var level_threshold: int = 5 * count
@@ -1053,12 +1057,12 @@ func compact_monsters(size: int) -> void:
 				continue
 			delete_monster_by_index(i, true)
 			num += 1
-		for i: int in range (_dungeon_level.monster_count_max-1, 0, -1):
-			var monster: Monster = monsters[i]
-			if monster.monster_type != null:
-				continue
-			move_compacted_monster(_dungeon_level.monster_count_max - 1, i)
-			_dungeon_level.monster_count_max -= 1
+	for i: int in range (_dungeon_level.monster_count_max-1, 0, -1):
+		var monster: Monster = monsters[i]
+		if monster.monster_type != null:
+			continue
+		move_compacted_monster(_dungeon_level.monster_count_max - 1, i)
+		_dungeon_level.monster_count_max -= 1
 
 
 func move_compacted_monster(index_from: int, index_to: int)->void:

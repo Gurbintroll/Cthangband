@@ -280,8 +280,10 @@ func inven_damage(item_filter_function: Callable, perc: int) -> int:
 			if amt != 0:
 				var item_name: String = item.description(false, 3)
 				var y: String = (
-					"All of y" if amt == item.count else ("Some of y" if amt > 1 else "One of y")
-				) if item.count > 1 else "Y"
+					("All of y" if amt == item.count else ("Some of y" if amt > 1 else "One of y"))
+					if item.count > 1
+					else "Y"
+				)
 				var w: String = "were" if amt > 1 else "was"
 				Profile.instance.message_print(
 					"%sour %s (%s) %s destroyed!" % [y, item_name, Util.index_to_label(i), w]
@@ -527,14 +529,16 @@ func label_to_equip(label: String) -> int:
 	return "___________________________abcdefghijklmnopqrstuvwxyz".find(label)
 
 
-func report_charge_usage_from_inventory (item_index: int) ->void:
+func report_charge_usage_from_inventory(item_index: int) -> void:
 	var item: Item = items[item_index]
 	if item.category != ItemCategory.STAFF and item.category != ItemCategory.WAND:
 		return
 	if not item.is_known():
 		return
 	var s: String = "" if item.type_specific_value == 1 else "s"
-	Profile.instance.message_print("You have %d charge%s remaining." % [item.type_specific_value, s])
+	Profile.instance.message_print(
+		"You have %d charge%s remaining." % [item.type_specific_value, s]
+	)
 
 
 func inven_drop(item_index: int, amount: int) -> void:
