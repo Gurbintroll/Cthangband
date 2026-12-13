@@ -1,6 +1,9 @@
 [center][font_size=48][color="brown"][b]What's New?[/b][/color][/font_size][/center]
 [hr color="brown"]
 Changes to Cthangband are added to the top of this list, so more recent changes are first and older changes can be found towards the end. For a chronological order, read from the bottom up.
+[font_size=24][color="brown"][b]Cthangband 7.1[/b][/color][/font_size]
+[ul]Artifacts and legendary items will no longer be auto-stomped, even if they are cursed or have negative bonuses.
+Wielded/worn items will no longer be auto-stomped after identification even if they have negative bonuses (for example after acid).[/ul]
 [font_size=24][color="brown"][b]Cthangband 7.0[/b][/color][/font_size]
 [ul]Quest log (in journal) now tells you how many quests you have left to complete.
 Fixed bug preventing thrown/missile weapons from hitting.

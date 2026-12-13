@@ -1232,11 +1232,6 @@ func identify_item() -> bool:
 	var item_name: String = item.description(true, 3)
 	if item_index >= InventorySlot.MELEE_WEAPON:
 		Profile.instance.message_print("%s: %s (%s)." % [player.describe_wield_location(item_index), item_name, Util.index_to_label(item_index)])
-		if item.stompable():
-			Profile.instance.message_print("You destroy %s." % [item_name])
-			var amount: int = item.count
-			player.inventory.inven_item_increase(item_index, -amount)
-			player.inventory.inven_item_optimise(item_index)
 	elif item_index >= 0:
 		Profile.instance.message_print("In your pack: %s (%s)." % [item_name, Util.index_to_label(item_index)])
 		if item.stompable():
@@ -1258,7 +1253,7 @@ func identify_pack() -> void:
 			continue
 		item.become_flavour_aware()
 		item.become_known()
-		if item.stompable():
+		if item.stompable() and i <= InventorySlot.PACK:
 			var item_name: String = item.description(true, 3)
 			Profile.instance.message_print("You destroy %s." % [item_name])
 			var amount: int = item.count
